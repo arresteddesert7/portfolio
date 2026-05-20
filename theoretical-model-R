@@ -1,0 +1,341 @@
+## theoretical model of government debt of the Philippines
+  ## using predetermined values circa 2024 Philippine and other macroeconomic data 
+
+# installing packages 
+install.packages("readxl")
+install.packages("ggplot2")
+install.packages("melts")
+install.packages("reshape2")
+install.packages("dplyr")
+install.packages("caret")
+install.packages("openxlsx")
+
+# calling out libraries 
+library(readxl)
+library(ggplot2)
+library(melts)
+library(reshape2)
+library(dplyr)
+library(caret)
+library(openxlsx)
+
+# calling out datasets
+#1 
+library(readxl)
+jpexp <- read_excel("C:/Users/ejude/Desktop/datasets 196r/exports of japan.xls")
+View(jpexp)
+
+#2
+library(readxl)
+skexp <- read_excel("C:/Users/ejude/Desktop/datasets 196r/exports of south korea .xls")
+View(skexp)
+
+#3
+library(readxl)
+gdphp <- read_excel("C:/Users/ejude/Desktop/datasets 196r/government net debt philippines.xls")
+View(gdphp)
+
+#4
+library(readxl)
+indexp <- read_excel("C:/Users/ejude/Desktop/datasets 196r/exports of india .xls")
+View(indexp)
+
+#5
+library(readxl)
+expus <- read_excel("C:/Users/ejude/Desktop/datasets 196r/exports of the us.xls")
+View(expus)
+
+# calling out all datasets 
+jpexp <- read_excel("C:/Users/ejude/Desktop/datasets 196r/exports of japan.xls")
+skexp <- read_excel("C:/Users/ejude/Desktop/datasets 196r/exports of south korea .xls")
+gdphp <- read_excel("C:/Users/ejude/Desktop/datasets 196r/government net debt philippines.xls")
+indexp <- read_excel("C:/Users/ejude/Desktop/datasets 196r/exports of india .xls")
+expus <- read_excel("C:/Users/ejude/Desktop/datasets 196r/exports of the us.xls")
+
+# making histograms using ggplot2 
+#1 
+library(ggplot2)
+jpexphist <- ggplot(data = jpexp, aes(x = `Millions (USD)`)) + 
+                      geom_histogram(bins=18) + 
+                      labs(title = "Exports of Japan", x = "`Millions (USD)`", y = "Count")
+print(jpexphist)                    
+
+#2 
+library(ggplot2)
+phphist <- ggplot(data = gdphp, aes(x = Percent)) + 
+  geom_histogram() + labs(title = "Government Debt of the Philippines", x = "`Millions (USD)` in %GDP", 
+                          y = "Count")
+print(phphist)
+
+#3 
+library(ggplot2)
+skhist <- ggplot(data = skexp, aes(x = `Millions (USD)`/ 1000000)) + 
+  geom_histogram() + labs(title = "Exports of South Korea", x = "Millions (USD) in %GDP", 
+                          y = "Count")
+print(skhist)
+
+#4
+library(ggplot2)
+indhist <- ggplot(data = indexp, aes(x = `Millions (USD)`/1000000)) + 
+  geom_histogram() + labs(title = "Exports of India", x = "Millions (USD) in %GDP", 
+                          y = "Count")
+print(indhist)
+
+#5 
+library(ggplot2)
+ushist <- ggplot(data = expus, aes(x = `Millions (USD)`/1000000)) + 
+  geom_histogram() + labs(title = "Exports of the United States", x = "`Millions (USD)` in %GDP", 
+                          y = "Count")
+print(ushist)
+
+# checking outliers 
+#1
+# for jpexp 
+jpexp1 <- quantile(jpimp$`Millions (USD)`, 0.1, na.rm = TRUE)
+jpexp2 <- quantile(jpimp$`Millions (USD)`, 0.90, na.rm = TRUE)
+IQR <- jpexp2 - jpexp1
+
+lowerbound1 <- jpexp1 - 1.5 * IQR
+upperbound1 <- jpexp2 + 1.5 * IQR
+
+subsetjp <- jpexp[jpexp$`Millions (USD)` > lowerbound1 & upperbound1 > jpexp$`Millions (USD)`,]
+print(subsetjp)
+plot(subsetjp)
+
+#2 for skexp 
+sk1 <- quantile(skexp$`Millions (USD)`, 0.1, na.rm = TRUE)
+sk3 <- quantile(skexp$`Millions (USD)`, 0.90, na.rm = TRUE)
+IQR2 <- sk3 - sk1
+
+lowerbound2 <- sk1 - 1.5 * IQR2
+upperbound2 <- sk3 + 1.5 * IQR2
+
+subsetsk <- skexp[skexp$`Millions (USD)`> lowerbound2 & upperbound2 > skexp$`Millions (USD)`,]
+print(subsetsk)
+plot(subsetsk)
+
+#3 for gdphp
+php1 <- quantile(gdphp$Percent, 0.1, na.rm = TRUE)
+php3 <- quantile(gdphp$Percent, 0.90, na.rm = TRUE)
+IQR3 <- php3 - php1
+
+lowerbound3 <- php1 - 1.5 * IQR3
+upperbound3 <- php3 + 1.5 * IQR3
+
+subsetphp <- gdphp[gdphp$Percent> lowerbound3 & upperbound3 > gdphp$Percent,]
+print(subsetphp)
+plot(subsetphp)
+
+#4 for indexp 
+ind1 <- quantile(indexp$`Millions (USD)`, 0.1, na.rm = TRUE)
+ind3 <- quantile(indexp$`Millions (USD)`, 0.90, na.rm = TRUE)
+IQR4 <- ind3 - ind1
+
+lowerbound4 <- ind1 - 1.5 * IQR4
+upperbound4 <- ind3 + 1.5 * IQR4
+
+subsetind <- indimp[indexp$`Millions (USD)`> lowerbound4 & upperbound4 > indexp$`Millions (USD)`,]
+print(subsetind)
+plot(subsetind)
+
+#5 for expus 
+us1 <- quantile(expus$`Millions (USD)`, 0.1, na.rm = TRUE)
+us3 <- quantile(expus$`Millions (USD)`, 0.90, na.rm = TRUE)
+IQR5 <- us3 - us1
+
+lowerbound5 <- us1 - 1.5 * IQR5
+upperbound5 <- us3 + 1.5 * IQR5
+
+subsetus <- expus[expus$`Millions (USD)`> lowerbound5 & upperbound5 > expus$`Millions (USD)`,]
+print(subsetus)
+plot(subsetus)
+
+# reporting the mean, median, sd, min and max of each dataset 
+statfunc <- function(df) {
+  for (col_name in names(df)) {
+    if (is.numeric(df[[col_name]])) {
+min_val <- min(df[[col_name]], na.rm = TRUE)
+max_val <- max(df[[col_name]], na.rm = TRUE)
+mean_val <- mean(df[[col_name]], na.rm = TRUE)
+sd_val <- sd(df[[col_name]], na.rm = TRUE)
+median_val <- median(df[[col_name]], na.rm = TRUE)
+      
+# printing summaries 
+cat("\nSummary Statistics for", col_name, ":\n")
+cat("  Min: ", min_val, "\n")
+cat("  Max: ", max_val, "\n")
+cat("  Mean: ", mean_val, "\n")
+cat("  SD: ", sd_val, "\n")
+cat("  Median: ", median_val, "\n")
+      
+}
+}
+}
+
+#1 
+statfunc(jpexp)
+#2
+statfunc(expus)
+#3 
+statfunc(indexp)
+#4 
+statfunc(skexp)
+#6 
+statfunc(gdphp)
+
+# making ggplots of each dataset 
+#1
+library(ggplot2)
+ggjp <- ggplot(data = jpexp, aes(x = `Year`, 
+                                 y = `Millions (USD)`)) + 
+  geom_line(color = "violet") + labs(title = "Exports of Japan", x = "Year", 
+                                     y = "Millions in USD")
+print(ggjp)
+
+#2 
+library(ggplot2)
+ggsk <- ggplot(data = skexp, aes(x = `Year`, 
+                                 y = `Millions (USD)`)) + 
+  geom_line(color = "blue") + labs(title = "Exports of South Korea", x = "Year", 
+                                     y = "Millions in USD")
+print(ggsk)
+
+#3 
+library(ggplot2)
+ggphp <- ggplot(data = gdphp, aes(x = `Year`, 
+                                 y = `Percent`)) + 
+  geom_line(color = "red") + labs(title = "Government Debt of the Philippines", x = "Year", 
+                                   y = "Percentage of GDP")
+print(ggphp)
+
+#4
+library(ggplot2)
+ggind <- ggplot(data = indexp, aes(x = `Year`, 
+                                  y = `Millions (USD)`)) + 
+  geom_line(color = "black") + labs(title = "Exports of India", x = "Year", 
+                                  y = "Millions in USD")
+print(ggind)
+
+#5 
+# converting Year as numerical values
+expus$Year <- as.numeric(expus$Year)
+ggus <- ggplot(data = expus, aes(x = `Year`, 
+                                 y = `Millions (USD)`)) + 
+  geom_line(color = "skyblue") + labs(title = "Exports of the United States", x = "Year", 
+                                    y = "Millions in USD")
+print(ggus)
+
+# merging datasets together by Year
+library(dplyr)
+merge1 <- merge(jpexp, skexp, by = "Year")
+merge1 <- rename(merge1, Japan_USD = `Millions (USD).x` )
+merge1 <- rename(merge1, South_Korea_USD = `Millions (USD).y`)
+
+merge2 <- merge(merge1, indexp, by = "Year")
+merge2 <- rename(merge2, India_USD = `Millions (USD)` )
+
+merge3 <- merge(merge2, expus, by = "Year")
+merge3 <- rename(merge3, US_USD = `Millions (USD)`)
+
+merge4 <- merge(merge3, gdphp, by = "Year")
+merge4 <- rename(merge4, PH_Percent = "Percent")
+View(merge4)
+
+# saving merged dataset into an excel file
+library(openxlsx)
+merge4 <- write.xlsx(merge4, "C:/Users/ejude/Desktop/datasets 196r/merge4.xlsx")
+
+# making combined ggplot 
+gg2 <- ggplot(data = jpexp, aes(x= `Year`, y = `Millions (USD)` )) +
+geom_line(aes(color = "Japan")) +
+geom_line(data = skexp, aes(x=`Year`, y=`Millions (USD)`, color = "South Korea")) +
+geom_line(data = indexp, aes(x=`Year`, y=`Millions (USD)`, color = "India")) + 
+labs(title= "Exports of Multiple Countries",
+     x="Year", y="Millions in USD")
+print(gg2)
+
+# making regressions using gdphp as dependent variable 
+#1
+reg1 <- lm(merge4$PH_Percent ~ merge4$Japan_USD + merge4$South_Korea_USD + merge4$India_USD, 
+           data = merge4)
+summary(reg1)
+plot(reg1)
+View(reg1)
+
+#2 adding US Exports as an independent variable 
+reg2 <- lm(merge4$PH_Percent ~ merge4$Japan_USD + merge4$South_Korea_USD + merge4$India_USD + 
+             merge4$US_USD, data = merge4)
+summary(reg2)
+plot(reg2)
+View(reg2)
+
+#3 making expus as dependent variable
+reg3 <- lm(merge4$US_USD ~ merge4$Japan_USD + merge4$South_Korea_USD + merge4$India_USD + 
+             merge4$PH_Percent, data = merge4)
+summary(reg3)
+plot(reg3)
+View(reg3)
+
+#4 making skexp as dependent variable 
+reg4 <- lm(merge4$South_Korea_USD ~ merge4$Japan_USD + merge4$US_USD + merge4$India_USD, 
+           data = merge4)
+summary(reg4)
+plot(reg4)
+View(reg4)
+
+#5 making indexp as dependent variable 
+reg5 <- lm(merge4$India_USD ~ merge4$Japan_USD + merge4$South_Korea_USD + merge4$US_USD 
+           + merge4$PH_Percent, data = merge4)
+summary(reg5)
+plot(reg5)
+View(reg5)
+
+# making lags of gdphp for 1 year and 5 year for prediction models
+library(dplyr)
+merge4 <- merge4 %>% dplyr::mutate(oneyearlag =
+                                     lag(PH_Percent, n = 1L, default = NA))
+merge4 <- merge4 %>% dplyr::mutate(fiveyearlag =
+                                     lag(PH_Percent, n = 5L, default = NA))
+
+# making prediction models using lags
+library(caret)
+merge4sample <- createDataPartition(merge4$PH_Percent,
+                                           p=0.85, list=FALSE)
+traindata <- merge4[merge4sample, ]
+traindata <- merge4[-merge4sample, ]
+
+reg6 <- lm(merge4$PH_Percent ~ merge4$oneyearlag + merge4$fiveyearlag + merge4$US_USD, 
+           data = merge4)
+summary(reg6)
+plot(reg6)
+
+merge4pred <- predict(reg6, traindata)
+
+merge4R2 <- R2(merge4pred, merge4$PH_Percent, na.rm = TRUE)
+merge4RMSE <- RMSE(merge4pred, merge4$PH_Percent, na.rm = TRUE)
+merge4MAE <- MAE(merge4pred, merge4$PH_Percent, na.rm = TRUE)
+
+print(merge4R2)
+print(merge4RMSE)
+print(merge4MAE)
+
+# making a theoretical model 
+usvec <- c(1470170, 1659295, 1835280, 1582774, 1857247)
+skvec <- c(27176.92, 30969.42, 35167.33, 30294.50, 38865.25)
+japvec <- c(53894.75, 59517.75, 65170.5, 48393.25, 64147.75) 
+debtvec <- c()
+yearvec <- c(2006, 2007, 2008, 2009, 2010)
+
+# making a loop of the theoretical model 
+for (valusvec in usvec) {
+  PH = (usvec*PH + skvec*PH + japvec*PH) - 1.683e+01
+  debtvec = append(debtvec, PH)
+}
+
+# making a ggplot of theoretical model
+library(ggplot2)
+phpdf <- data.frame(PH, yearvec)
+View(phpdf)
+phpplot <- ggplot(data=phpdf, aes(x= yearvec, y= PH)) + labs(title = "Theoretical Model of PH", 
+x = "Year", y = "Percent Change") + geom_line(color = "violet")
+print(phpplot)
